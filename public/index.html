@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two Seats board games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2A22">
+<meta name="description" content="Two-player board games, on one phone or online.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23C9DDB2'/%3E%3Ccircle cx='11' cy='20' r='7' fill='%23C8321F' stroke='white' stroke-width='2'/%3E%3Ccircle cx='22' cy='11' r='7' fill='%232346B8' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/national-park.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app"></div>
+<noscript>These games need JavaScript.</noscript>
+
+<script>
+/* Your other games. Fill in a url and the game shows up on the home page. */
+window.MORE_GAMES = [
+  { name: 'Onitama', url: '' },
+  { name: 'Duel of Cities', url: '' },
+];
+</script>
+<script src="js/art.js"></script>
+<script src="js/online.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/third-ledge-engine.js"></script>
+<script src="js/third-ledge.js"></script>
+<script src="js/long-way-round-engine.js"></script>
+<script src="js/long-way-round.js"></script>
+<script>Shell.start(document.getElementById('app'));</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "two-seats",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "dev": "wrangler dev"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
