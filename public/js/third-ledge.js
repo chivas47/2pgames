@@ -5,7 +5,7 @@
   const R = [0, 46, 36, 26];
 
   /* one square's ledges, lowest first; `pop` animates the top one */
-  function hill(x, v, pop) {
+  function hill(x, v, pop, flip) {
     const [cx, cy] = centre(x), n = E.lev(v); let s = '';
     for (let l = 1; l <= n; l++) {
       const d = Art.blob(cx, cy, R[l], R[l], x * 7 + l, 0.045);
@@ -15,15 +15,15 @@
       const r = n ? R[n] - 7 : 34;
       s += `<g class="${pop ? 'pop' : ''}" style="transform-origin:${cx}px ${cy}px"><path class="cast" transform="translate(3 5)" d="${Art.blob(cx, cy, r, r, x + 90, 0.12, 0.1)}"/>
         <path class="snow" d="${Art.blob(cx, cy, r, r, x + 90, 0.12, 0.1)}"/><path class="snow-shade" d="M${cx - r * .1} ${cy - r * .55}l${r * .6} ${r * .7}l${-r * .45} ${r * .3}l${-r * .1} ${-r * .35}z"/></g>`;
-    } else if (n) s += `<text x="${cx + 33}" y="${cy + 41}">${n}</text>`;
+    } else if (n) s += flip ? `<text x="${cx - 33}" y="${cy - 41}" transform="rotate(180 ${cx - 33} ${cy - 41})">${n}</text>` : `<text x="${cx + 33}" y="${cy + 41}">${n}</text>`;
     return s;
   }
   const grass = (() => { const r = Art.rng(5); let d = ''; for (let i = 0; i < 90; i++) d += `M${(r() * 490 + 5).toFixed(0)} ${(r() * 490 + 5).toFixed(0)}l3 -7l3 7`; return `<path class="tuft" d="${d}"/>`; })();
   const grid = '<path class="grid" d="' + [1, 2, 3, 4].map(i => `M${i * 100} 0V500M0 ${i * 100}H500`).join('') + '"/>';
 
   function mount(box, ui) {
-    box.innerHTML = `<svg class="board" viewBox="0 0 500 500" role="group" aria-label="Board, five by five">
-      <rect class="l0" width="500" height="500"/>${grass}${grid}<g id="mark"></g><g id="hills"></g><g id="men"></g><g id="hits"></g></svg>`;
+    box.innerHTML = `<svg class="board" viewBox="0 0 500 500" role="group" aria-label="Board, five by five"><g${ui.flip ? ' transform="rotate(180 250 250)"' : ''}>
+      <rect class="l0" width="500" height="500"/>${grass}${grid}<g id="mark"></g><g id="hills"></g><g id="men"></g><g id="hits"></g></g></svg>`;
     const at = id => box.querySelector('#' + id);
     at('men').innerHTML = [0, 1].map(p => [0, 1].map(i => `<g class="man" id="man${p}${i}"><g class="turn${p}"><g class="body">${Art.walker(p)}</g></g></g>`).join('')).join('');
     let s, live, who = -1, done = [], kind = null, old = null;
@@ -40,7 +40,7 @@
       return { h, w };
     }
     function paint(h, w) {
-      at('hills').innerHTML = h.map((v, x) => hill(x, v, old && old[x] !== v)).join('');
+      at('hills').innerHTML = h.map((v, x) => hill(x, v, old && old[x] !== v, ui.flip)).join('');
       old = h;
       for (const p of [0, 1]) for (const i of [0, 1]) {
         const el = at(`man${p}${i}`), x = w[p][i];

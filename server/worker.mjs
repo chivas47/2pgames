@@ -1,5 +1,6 @@
 /* Cloudflare adapter. The site is served from public/; this handles /api:
      POST /api/rooms               { game, opts, token }  -> { code, seat }
+     GET  /api/rooms/CODE                               -> { game, open }
      POST /api/rooms/CODE/join     { token }              -> { game, seat }
      GET  /api/rooms/CODE/socket   WebSocket, subprotocols "two-seats" and the token
    The browser makes its own secret token per room and keeps it, so a lost reply can simply be retried.
@@ -52,6 +53,11 @@ export default {
       }
       return fail('try-again', 503);
     }
+    if (parts.length === 2) {
+      if (request.method !== 'GET') return fail('method', 405);
+      const r = CODE.test(code) ? await room(code).look() : { error: 'no-room' };
+      return r.error ? fail(r.error, 404) : json(r);
+    }
     if (action === 'join') {
       if (request.method !== 'POST') return fail('method', 405);
       const b = await body(request);
@@ -86,6 +92,7 @@ export class GameRoom extends DurableObject {
     this.ctx.storage.setAlarm(Date.now() + KEEP);
     return { seat: 0 };
   }
+  look() { return this.room ? { game: this.room.game, open: this.room.tokens[1] === null } : { error: 'no-room' }; }
   join(token) {
     if (!this.room) return { error: 'no-room' };
     const known = seatOf(this.room, token) >= 0;

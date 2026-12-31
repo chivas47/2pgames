@@ -55,8 +55,11 @@ test('two players: play, disconnect, survive a server restart, stay private', as
 
   const red = connect(code, a);
   assert.equal((await red.next(m => m.type === 'state')).joined, false);
+  const look = async () => (await fetch(`http://127.0.0.1:${port}/api/rooms/${code}`)).json();
+  assert.deepEqual(await look(), { game: 'long-way-round', open: true });
   assert.deepEqual(await post(`rooms/${code}/join`, { token: b }), { status: 200, game: 'long-way-round', seat: 1 });
   assert.equal((await post(`rooms/${code}/join`, { token: b })).seat, 1);
+  assert.deepEqual(await look(), { game: 'long-way-round', open: false });
   assert.equal((await post(`rooms/${code}/join`, { token: token() })).status, 409);
   assert.equal(await connect(code, token()).closed, 4401);
 

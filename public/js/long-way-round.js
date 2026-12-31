@@ -15,10 +15,10 @@
   }
 
   function mount(box, ui) {
-    box.innerHTML = `<svg class="board" viewBox="0 0 500 500" role="group" tabindex="0" aria-label="Board, nine by nine"><rect class="lawn" width="500" height="500"/>
+    box.innerHTML = `<svg class="board" viewBox="0 0 500 500" role="group" tabindex="0" aria-label="Board, nine by nine"><g id="world"${ui.flip ? ' transform="rotate(180 250 250)"' : ''}><rect class="lawn" width="500" height="500"/>
       ${[...Array(81).keys()].map(x => { const [cx, cy] = centre(x), r = Math.floor(x / 9); return `<rect class="flag${r === 0 ? ' p0' : r === 8 ? ' p1' : ''}" x="${cx - A / 2}" y="${cy - A / 2}" width="${A}" height="${A}" rx="6"/>`; }).join('')}
       <g id="hedges"></g><g id="hits"></g>
-      ${[1, 0].map(p => `<g class="man" id="man${p}"><g class="turn${p}"><g transform="scale(.7)" class="body">${Art.walker(p)}</g></g></g>`).join('')}<g id="ghost"></g></svg>`;
+      ${[1, 0].map(p => `<g class="man" id="man${p}"><g class="turn${p}"><g transform="scale(.7)" class="body">${Art.walker(p)}</g></g></g>`).join('')}<g id="ghost"></g></g></svg>`;
     const svg = box.firstElementChild, at = id => box.querySelector('#' + id);
     let s, live, planting = false, g = null, seen = 0, drag = false;
 
@@ -54,7 +54,7 @@
 
     /* planting: the finger picks the nearest hedge slot; near a gap it also picks the direction */
     function aim(e, fresh) {
-      const m = svg.getScreenCTM(); if (!m) return;
+      const m = at('world').getScreenCTM(); if (!m) return;
       const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
       const f = v => Math.max(0, Math.min(7, Math.round((v - O - A - G / 2) / P)));
       const c = f(q.x), r = f(q.y), x = r * 8 + c, [sx, sy] = slot(x), dx = Math.abs(q.x - sx), dy = Math.abs(q.y - sy);
@@ -69,7 +69,7 @@
     svg.addEventListener('keydown', e => {
       if (!live) return;
       if (!planting) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(e); } return; }
-      const d = { ArrowUp: -8, ArrowDown: 8, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      const d = { ArrowUp: -8, ArrowDown: 8, ArrowLeft: -1, ArrowRight: 1 }[e.key] * (ui.flip ? -1 : 1);
       if (d) { e.preventDefault(); if (!g) g = { x: 27, o: 1 }; else { const c = g.x % 8; if (!(d === -1 && !c) && !(d === 1 && c === 7) && g.x + d >= 0 && g.x + d < 64) g.x += d; } ghost(); }
       else if (e.key === 'r' && g) turn(); else if (e.key === 'Enter' && g) plant();
     });
