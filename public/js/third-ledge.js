@@ -145,15 +145,7 @@
       <p><strong>No way out.</strong> If you can’t move and build on your turn, you lose.</p>
       <p><strong>Equipment (optional).</strong> Each player carries one item that bends a rule:</p>
       <dl>${kits.map(([, k]) => `<dt>${k.name}</dt><dd>${k.text}</dd>`).join('')}</dl>`,
-    init(o) {
-      let kit = [null, null];
-      if (o.gear === 'on') {
-        const pick = not => { const l = kits.map(k => k[0]).filter(k => !not.includes(k)); return l[Math.floor(Math.random() * l.length)]; };
-        kit = [o.kit0, o.kit1].map(k => (E.KITS[k] ? k : null));
-        for (const p of [0, 1]) kit[p] ??= pick(kit);
-      }
-      return E.init({ first: o.first, kit });
-    },
+    init: E.start,
     apply: E.apply, bot: E.bot,
     seat: (s, p) => (s.kit[p] ? `<button class="chip" id="kit${p}" onclick="Shell.sheet('${E.KITS[s.kit[p]].name}','<p>${E.KITS[s.kit[p]].text}</p>')">${E.KITS[s.kit[p]].name}</button>` : ''),
     result: (s, name) => (s.why === 'stuck' ? `${name(1 - s.win).replace('Bot', 'The bot')} had no legal turn.` : s.why === 'glide' ? 'A two-level glide.' : 'Up on the third ledge.'),

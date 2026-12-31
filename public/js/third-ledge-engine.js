@@ -29,6 +29,16 @@ const LedgeEngine = (() => {
     const first = o.first || 0;
     return { h: Array(25).fill(0), w: [[], []], t: first, first, kit: o.kit || [null, null], low: false, phase: 'place', win: null, last: null };
   }
+  /* A new game from the setup screen's choices. Unknown values count as "random", since online choices come from the network. */
+  function start(o = {}) {
+    let kit = [null, null];
+    if (o.gear === 'on') {
+      const pick = not => { const l = Object.keys(KITS).filter(k => !not.includes(k)); return l[Math.floor(Math.random() * l.length)]; };
+      kit = [o.kit0, o.kit1].map(k => (Object.hasOwn(KITS, k) ? k : null));
+      for (const p of [0, 1]) kit[p] ??= pick(kit);
+    }
+    return init({ first: o.first, kit });
+  }
   const occupied = (w, x) => w[0].includes(x) || w[1].includes(x);
 
   /* Where the square straight behind `to` is, seen from `from`. -1 when off the board. */
@@ -184,6 +194,6 @@ const LedgeEngine = (() => {
     return strip(best.t);
   }
 
-  return { init, apply, turns, bot, KITS, ADJ, lev, capped, occupied, raise, moved, CAP };
+  return { init, start, apply, turns, bot, KITS, ADJ, lev, capped, occupied, raise, moved, CAP };
 })();
 if (typeof module !== 'undefined') module.exports = LedgeEngine;
